@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shivaay Properties — Customer Requirement Form</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #13254a;
+      --navy-2: #1e3a6e;
+      --gold: #c8962e;
+      --gold-soft: #fbf3e2;
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --text: #1b2333;
+      --muted: #5f6b80;
+      --border: #dde2ec;
+      --error: #c62828;
+      --ok: #1b7f3b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+
+    /* Header */
+    .brand {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff; padding: 32px 16px 72px; text-align: center;
+    }
+    .logo {
+      width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 14px;
+      background: var(--gold); color: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.6rem;
+    }
+    .brand h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); letter-spacing: 0.5px; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { opacity: 0.85; margin-top: 4px; }
+
+    .wrap { max-width: 820px; margin: -48px auto 48px; padding: 0 16px; }
+    .card {
+      background: var(--surface); border-radius: 16px; padding: 28px;
+      box-shadow: 0 10px 30px rgba(19, 37, 74, 0.1);
+    }
+    .intro { color: var(--muted); margin-bottom: 20px; }
+
+    fieldset { border: none; margin-bottom: 28px; }
+    legend {
+      font-weight: 700; font-size: 1.05rem; color: var(--navy);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px; width: 100%;
+    }
+    legend .n {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
+    }
+    legend::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .full { grid-column: 1 / -1; }
+    .field label, .group-label {
+      display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px;
+    }
+    .req { color: var(--error); }
+    input[type=text], input[type=tel], input[type=email], input[type=number], select, textarea {
+      width: 100%; font: inherit; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(30,58,110,0.12); }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .err { font-size: 0.8rem; color: var(--error); margin-top: 4px; }
+    .invalid input, .invalid select, .invalid .chips { border-color: var(--error) !important; }
+
+    /* Chip-style radio / checkbox options */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; border: 1.5px solid transparent; border-radius: 10px; }
+    .chips label { position: relative; cursor: pointer; }
+    .chips input { position: absolute; opacity: 0; pointer-events: none; }
+    .chips span {
+      display: inline-block; padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 0.9rem; transition: all 0.15s;
+    }
+    .chips label:hover span { border-color: var(--navy-2); }
+    .chips input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .chips input:focus-visible + span { box-shadow: 0 0 0 3px rgba(200,150,46,0.4); }
+
+    .range { display: flex; gap: 10px; align-items: center; }
+    .range .unit { min-width: 110px; }
+
+    .consent-box { margin: -8px 0 24px; }
+    .field label.consent {
+      display: flex; gap: 12px; align-items: flex-start;
+      font-weight: 400; font-size: 0.92rem; color: var(--text); line-height: 1.45;
+      background: var(--gold-soft); border: 1.5px solid #f0e0bd; border-radius: 12px;
+      padding: 14px 16px; margin: 0; cursor: pointer;
+    }
+    .field.invalid label.consent { border-color: var(--error); }
+    .consent input {
+      flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px;
+      accent-color: var(--navy); cursor: pointer;
+    }
+
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    form .actions .btn-primary { flex: 1 1 240px; }
+    .btn { transition: filter 0.15s, background 0.15s, color 0.15s; }
+    .btn-primary { box-shadow: 0 4px 12px rgba(200, 150, 46, 0.3); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+    .btn {
+      font: inherit; font-weight: 700; padding: 12px 24px; border-radius: 10px;
+      border: none; cursor: pointer;
+    }
+    .btn-primary { background: var(--gold); color: var(--navy); }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+    .btn-wa { background: #25d366; color: #fff; }
+
+    /* Thank-you */
+    .done { text-align: center; }
+    .done .tick {
+      width: 64px; height: 64px; border-radius: 50%; background: #e6f4ea; color: var(--ok);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 12px;
+    }
+    .done h2 { color: var(--navy); margin-bottom: 6px; }
+    .ref { display: inline-block; background: var(--gold-soft); color: var(--navy); font-weight: 700; padding: 4px 12px; border-radius: 8px; margin: 8px 0 20px; }
+    .summary { text-align: left; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+    .summary div { display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .summary div:last-child { border-bottom: none; }
+    .summary div:nth-child(odd) { background: #fafbfd; }
+    .summary b { color: var(--muted); font-weight: 600; }
+    .done .actions { justify-content: center; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 32px; }
+
+    @media (max-width: 600px) {
+      .card { padding: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .summary div { grid-template-columns: 1fr; gap: 2px; }
+      .range { flex-wrap: wrap; }
+      .range input { flex: 1 1 40%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="brand">
+    <div class="logo">S</div>
+    <h1>Shivaay <span>Properties</span></h1>
+    <p>Property Dealers &amp; Builders</p>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <!-- ============ FORM ============ -->
+      <form id="form" novalidate>
+        <p class="intro">Tell us what you're looking for and our team will get back to you with matching properties.</p>
+
+        <!-- 1. Contact -->
+        <fieldset>
+          <legend><span class="n">1</span> Your Details</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="name">Full Name <span class="req">*</span></label>
+              <input type="text" id="name" name="Name" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="phone">Mobile Number <span class="req">*</span></label>
+              <input type="tel" id="phone" name="Mobile" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="Email" autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="city">Current City</label>
+              <input type="text" id="city" name="Current City" autocomplete="address-level2" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. Requirement -->
+        <fieldset>
+          <legend><span class="n">2</span> Requirement</legend>
+          <div class="grid">
+            <div class="field full" data-group="Looking To">
+              <span class="group-label">I want to <span class="req">*</span></span>
+              <div class="chips">
+                <label><input type="radio" name="Looking To" value="Buy" required /><span>Buy</span></label>
+                <label><input type="radio" name="Looking To" value="Rent" /><span>Rent</span></label>
+                <label><input type="radio" name="Looking To" value="Sell" /><span>Sell</span></label>
+                <label><input type="radio" name="Looking To" value="Invest" /><span>Invest</span></label>
+                <label><input type="radio" name="Looking To" value="Construction" /><span>Get it Built</span></label>
+              </div>
+            </div>
+
+            <div class="field full" data-group="Property Type">
+              <span class="group-label">Property Type <span class="req">*</span></span>
+              <div class="chips">
+                <label><input type="radio" name="Property Type" value="Flat / Apartment" required /><span>Flat / Apartment</span></label>
+                <label><input type="radio" name="Property Type" value="Builder Floor" /><span>Builder Floor</span></label>
+                <label><input type="radio" name="Property Type" value="Independent House / Villa" /><span>House / Villa</span></label>
+                <label><input type="radio" name="Property Type" value="Residential Plot" /><span>Residential Plot</span></label>
+                <label><input type="radio" name="Property Type" value="Commercial Shop / Showroom" /><span>Shop / Showroom</span></label>
+                <label><input type="radio" name="Property Type" value="Office Space" /><span>Office Space</span></label>
+                <label><input type="radio" name="Property Type" value="Agricultural Land" /><span>Agricultural Land</span></label>
+              </div>
+            </div>
+
+            <div class="field full" id="bhkField" data-group="BHK">
+              <span class="group-label">Bedrooms</span>
+              <div class="chips">
+                <label><input type="radio" name="BHK" value="1 BHK" /><span>1 BHK</span></label>
+                <label><input type="radio" name="BHK" value="2 BHK" /><span>2 BHK</span></label>
+                <label><input type="radio" name="BHK" value="3 BHK" /><span>3 BHK</span></label>
+                <label><input type="radio" name="BHK" value="4 BHK" /><span>4 BHK</span></label>
+                <label><input type="radio" name="BHK" value="5+ BHK" /><span>5+ BHK</span></label>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="location">Preferred Location(s) <span class="req">*</span></label>
+              <input type="text" id="location" name="Preferred Location" placeholder="e.g. Sector 21, near metro station" required />
+            </div>
+
+            <div class="field full">
+              <label id="budgetLabel">Budget (₹) <span class="req">*</span></label>
+              <div class="range">
+                <input type="number" id="budgetMin" name="Budget Min" min="0" step="any" placeholder="Min" aria-labelledby="budgetLabel" />
+                <span>to</span>
+                <input type="number" id="budgetMax" name="Budget Max" min="0" step="any" placeholder="Max" aria-labelledby="budgetLabel" required />
+                <select id="budgetUnit" name="Budget Unit" class="unit" aria-label="Budget unit">
+                  <option>Lakh</option>
+                  <option>Crore</option>
+                  <option>Thousand / month</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="area">Area Required</label>
+              <div class="range">
+                <input type="number" id="area" name="Area" min="0" step="any" placeholder="e.g. 1200" />
+                <select id="areaUnit" name="Area Unit" class="unit" aria-label="Area unit">
+                  <option>Sq. ft</option>
+                  <option>Sq. yard (Gaj)</option>
+                  <option>Marla</option>
+                  <option>Acre</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="facing">Facing Preference</label>
+              <select id="facing" name="Facing">
+                <option value="">No preference</option>
+                <option>East</option><option>West</option><option>North</option><option>South</option>
+                <option>North-East</option><option>North-West</option><option>South-East</option><option>South-West</option>
+              </select>
+            </div>
+
+            <div class="field" data-group="Condition">
+              <span class="group-label">Property Status</span>
+              <div class="chips">
+                <label><input type="radio" name="Condition" value="Ready to Move" /><span>Ready to Move</span></label>
+                <label><input type="radio" name="Condition" value="Under Construction" /><span>Under Construction</span></label>
+                <label><input type="radio" name="Condition" value="Any" /><span>Any</span></label>
+              </div>
+            </div>
+
+            <div class="field" data-group="New or Resale">
+              <span class="group-label">New or Resale</span>
+              <div class="chips">
+                <label><input type="radio" name="New or Resale" value="New" /><span>New</span></label>
+                <label><input type="radio" name="New or Resale" value="Resale" /><span>Resale</span></label>
+                <label><input type="radio" name="New or Resale" value="Any" /><span>Any</span></label>
+              </div>
+            </div>
+
+            <div class="field full" data-group="Amenities">
+              <span class="group-label">Must-have Amenities</span>
+              <div class="chips">
+                <label><input type="checkbox" name="Amenities" value="Car Parking" /><span>Car Parking</span></label>
+                <label><input type="checkbox" name="Amenities" value="Lift" /><span>Lift</span></label>
+                <label><input type="checkbox" name="Amenities" value="Power Backup" /><span>Power Backup</span></label>
+                <label><input type="checkbox" name="Amenities" value="24x7 Security" /><span>24×7 Security</span></label>
+                <label><input type="checkbox" name="Amenities" value="Park / Garden" /><span>Park / Garden</span></label>
+                <label><input type="checkbox" name="Amenities" value="Gated Society" /><span>Gated Society</span></label>
+                <label><input type="checkbox" name="Amenities" value="Clubhouse / Gym" /><span>Clubhouse / Gym</span></label>
+                <label><input type="checkbox" name="Amenities" value="Vastu Compliant" /><span>Vastu Compliant</span></label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 3. Timeline & finance -->
+        <fieldset>
+          <legend><span class="n">3</span> Timeline &amp; Finance</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="timeline">When do you plan to finalise?</label>
+              <select id="timeline" name="Timeline">
+                <option value="">Select</option>
+                <option>Immediately</option>
+                <option>Within 1 month</option>
+                <option>1–3 months</option>
+                <option>3–6 months</option>
+                <option>Just exploring</option>
+              </select>
+            </div>
+            <div class="field" data-group="Home Loan">
+              <span class="group-label">Need a Home Loan?</span>
+              <div class="chips">
+                <label><input type="radio" name="Home Loan" value="Yes" /><span>Yes</span></label>
+                <label><input type="radio" name="Home Loan" value="No" /><span>No</span></label>
+                <label><input type="radio" name="Home Loan" value="Not sure" /><span>Not sure</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="callTime">Best Time to Call</label>
+              <select id="callTime" name="Best Time to Call">
+                <option value="">Any time</option>
+                <option>Morning (9 AM – 12 PM)</option>
+                <option>Afternoon (12 – 4 PM)</option>
+                <option>Evening (4 – 8 PM)</option>
+              </select>
+            </div>
+            <div class="field" data-group="Site Visit">
+              <span class="group-label">Interested in a Site Visit?</span>
+              <div class="chips">
+                <label><input type="radio" name="Site Visit" value="Yes" /><span>Yes</span></label>
+                <label><input type="radio" name="Site Visit" value="Later" /><span>Later</span></label>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="notes">Anything else we should know?</label>
+              <textarea id="notes" name="Notes" placeholder="e.g. near a school, ground floor preferred, corner plot…"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="field consent-box">
+          <label class="consent">
+            <input type="checkbox" id="consent" required />
+            I agree to be contacted by Shivaay Properties by call, SMS or WhatsApp about my requirement.
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Submit Requirement</button>
+          <button type="reset" class="btn btn-ghost">Clear Form</button>
+        </div>
+      </form>
+
+      <!-- ============ THANK YOU ============ -->
+      <section class="done" id="done" hidden>
+        <div class="tick">✓</div>
+        <h2>Thank you, <span id="doneName"></span>!</h2>
+        <p style="color:var(--muted)">We've noted your requirement. Our team will contact you shortly.</p>
+        <div class="ref">Reference: <span id="refId"></span></div>
+        <div class="summary" id="summary"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-wa" id="waBtn">Send on WhatsApp</button>
+          <button type="button" class="btn btn-ghost" id="againBtn">Submit Another</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>© <span id="year"></span> Shivaay Properties · Property Dealers &amp; Builders</footer>
+
+  <script>
+    // ⚙️ Put the business WhatsApp number here (country code + number, digits only), e.g. "919876543210"
+    const WHATSAPP_NUMBER = "";
+
+    const form = document.getElementById("form");
+    const done = document.getElementById("done");
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Hide bedrooms for plots, land and commercial property
+    const bhkField = document.getElementById("bhkField");
+    const NO_BHK = ["Residential Plot", "Commercial Shop / Showroom", "Office Space", "Agricultural Land"];
+    form.addEventListener("change", e => {
+      if (e.target.name === "Property Type") {
+        const hide = NO_BHK.includes(e.target.value);
+        bhkField.hidden = hide;
+        if (hide) bhkField.querySelectorAll("input").forEach(i => (i.checked = false));
+      }
+      if (e.target.name === "Looking To") {
+        document.getElementById("budgetUnit").value = e.target.value === "Rent" ? "Thousand / month" : "Lakh";
+      }
+      clearError(e.target);
+    });
+    form.addEventListener("input", e => clearError(e.target));
+
+    // ---------- Validation ----------
+    function showError(fieldEl, msg) {
+      fieldEl.classList.add("invalid");
+      if (!fieldEl.querySelector(".err")) {
+        const p = document.createElement("p");
+        p.className = "err";
+        fieldEl.appendChild(p);
+      }
+      fieldEl.querySelector(".err").textContent = msg;
+    }
+    function clearError(input) {
+      const f = input.closest(".field");
+      if (f) { f.classList.remove("invalid"); f.querySelector(".err")?.remove(); }
+    }
+
+    function validate() {
+      let firstBad = null;
+      const bad = (el, msg) => { const f = el.closest(".field"); showError(f, msg); firstBad ??= el; };
+
+      const name = form.elements["Name"];
+      if (name.value.trim().length < 2) bad(name, "Please enter your name.");
+
+      const phone = form.elements["Mobile"];
+      if (!/^[6-9]\d{9}$/.test(phone.value.trim())) bad(phone, "Enter a valid 10-digit mobile number.");
+
+      const email = form.elements["Email"];
+      if (email.value && !email.checkValidity()) bad(email, "Enter a valid email address.");
+
+      for (const g of ["Looking To", "Property Type"]) {
+        if (!form.querySelector(`input[name="${g}"]:checked`)) bad(form.querySelector(`input[name="${g}"]`), "Please choose one option.");
+      }
+
+      const loc = form.elements["Preferred Location"];
+      if (!loc.value.trim()) bad(loc, "Please tell us where you're looking.");
+
+      const min = parseFloat(form.elements["Budget Min"].value);
+      const max = parseFloat(form.elements["Budget Max"].value);
+      if (!(max > 0)) bad(form.elements["Budget Max"], "Please enter your maximum budget.");
+      else if (min > max) bad(form.elements["Budget Max"], "Max budget should be more than min budget.");
+
+      const consent = document.getElementById("consent");
+      if (!consent.checked) bad(consent, "Please give consent so we can contact you.");
+
+      if (firstBad) { firstBad.closest(".field").scrollIntoView({ behavior: "smooth", block: "center" }); firstBad.focus({ preventScroll: true }); }
+      return !firstBad;
+    }
+
+    // ---------- Collect answers ----------
+    function collect() {
+      const fd = new FormData(form);
+      const out = [];
+      const get = k => fd.getAll(k).filter(Boolean).join(", ");
+      const add = (label, value) => value && out.push([label, value]);
+
+      add("Name", get("Name"));
+      add("Mobile", get("Mobile"));
+      add("Email", get("Email"));
+      add("Current City", get("Current City"));
+      add("Looking To", get("Looking To"));
+      add("Property Type", get("Property Type"));
+      if (!bhkField.hidden) add("Bedrooms", get("BHK"));
+      add("Preferred Location", get("Preferred Location"));
+      const unit = get("Budget Unit");
+      const bMin = get("Budget Min"), bMax = get("Budget Max");
+      add("Budget", bMin ? `₹${bMin} – ₹${bMax} ${unit}` : `Up to ₹${bMax} ${unit}`);
+      if (get("Area")) add("Area", `${get("Area")} ${get("Area Unit")}`);
+      add("Facing", get("Facing"));
+      add("Property Status", get("Condition"));
+      add("New or Resale", get("New or Resale"));
+      add("Amenities", get("Amenities"));
+      add("Timeline", get("Timeline"));
+      add("Home Loan", get("Home Loan"));
+      add("Best Time to Call", get("Best Time to Call"));
+      add("Site Visit", get("Site Visit"));
+      add("Notes", get("Notes"));
+      return out;
+    }
+
+    let lastMessage = "";
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      const rows = collect();
+      const ref = "SP-" + Date.now().toString(36).toUpperCase().slice(-6);
+
+      const summary = document.getElementById("summary");
+      summary.replaceChildren(...rows.map(([k, v]) => {
+        const row = document.createElement("div");
+        const b = document.createElement("b"); b.textContent = k;
+        const s = document.createElement("span"); s.textContent = v;
+        row.append(b, s);
+        return row;
+      }));
+      document.getElementById("doneName").textContent = form.elements["Name"].value.trim().split(" ")[0];
+      document.getElementById("refId").textContent = ref;
+
+      lastMessage = `*New Property Requirement — Shivaay Properties*\nRef: ${ref}\n\n` +
+        rows.map(([k, v]) => `*${k}:* ${v}`).join("\n");
+
+      form.hidden = true;
+      done.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("waBtn").addEventListener("click", () => {
+      const base = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : "https://wa.me/";
+      window.open(`${base}?text=${encodeURIComponent(lastMessage)}`, "_blank");
+    });
+
+    document.getElementById("againBtn").addEventListener("click", () => {
+      form.reset();
+      bhkField.hidden = false;
+      done.hidden = true;
+      form.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    form.addEventListener("reset", () => {
+      form.querySelectorAll(".invalid").forEach(f => { f.classList.remove("invalid"); f.querySelector(".err")?.remove(); });
+      bhkField.hidden = false;
+    });
+  </script>
+</body>
+</html>
