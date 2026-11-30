@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex Morgan — Portfolio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fffdf7;
+      --surface: #ffffff;
+      --text: #1f1d2b;
+      --muted: #5b5870;
+      --border: #ece8f5;
+      --accent: #8b2fc9;
+      --accent-soft: #f3e8ff;
+      --rainbow: linear-gradient(90deg, #ff3b3b, #ff8a00, #ffd400, #2ecc40, #1e90ff, #6a3df0, #c13ccf);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #ffe3e3 0, transparent 35%),
+        radial-gradient(circle at 90% 20%, #e3f0ff 0, transparent 35%),
+        radial-gradient(circle at 50% 90%, #f0e3ff 0, transparent 40%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .rainbow-text {
+      background: var(--rainbow);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 200% center; } }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid transparent;
+      border-image: var(--rainbow) 1;
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+    nav .logo { font-weight: 700; font-size: 1.1rem; color: var(--text); }
+    nav ul { display: flex; gap: 24px; list-style: none; }
+    nav ul a { color: var(--muted); font-size: 0.95rem; }
+    nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 96px 0 72px; }
+    .hero .eyebrow { color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; margin-bottom: 20px; }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 600px; margin-bottom: 32px; }
+    .btn {
+      display: inline-block; padding: 12px 24px; border-radius: 8px;
+      font-weight: 600; margin-right: 12px; margin-bottom: 8px;
+    }
+    .btn-primary {
+      background: var(--rainbow); background-size: 200% auto; color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      animation: shimmer 6s linear infinite;
+    }
+    .btn-outline { border: 2px solid var(--accent); color: var(--accent); background: var(--surface); }
+    .btn:hover { text-decoration: none; opacity: 0.9; }
+
+    /* Sections */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    section h2 { font-size: 1.75rem; margin-bottom: 32px; display: inline-block; }
+    section h2::after {
+      content: ""; display: block; height: 4px; border-radius: 4px;
+      margin-top: 6px; background: var(--rainbow);
+    }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: start; }
+    .avatar {
+      width: 100%; aspect-ratio: 1; border-radius: 16px;
+      background: conic-gradient(from 0deg, #ff3b3b, #ff8a00, #ffd400, #2ecc40, #1e90ff, #6a3df0, #c13ccf, #ff3b3b);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; font-weight: 700; color: #fff;
+    }
+    .about-grid p { color: var(--muted); margin-bottom: 16px; }
+
+    /* Skills */
+    .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .skills span {
+      padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+    }
+    .skills span:nth-child(7n+1) { background: #ffe1e1; color: #c81e1e; }
+    .skills span:nth-child(7n+2) { background: #ffead1; color: #b45309; }
+    .skills span:nth-child(7n+3) { background: #fff6c2; color: #8a6d00; }
+    .skills span:nth-child(7n+4) { background: #dcf7e3; color: #15803d; }
+    .skills span:nth-child(7n+5) { background: #dbeafe; color: #1d4ed8; }
+    .skills span:nth-child(7n+6) { background: #e6defe; color: #5b21b6; }
+    .skills span:nth-child(7n+7) { background: #f9dcf9; color: #a21caf; }
+
+    /* Projects */
+    .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card { border-top: 6px solid; }
+    .card:nth-child(4n+1) { border-top-color: #ff3b3b; }
+    .card:nth-child(4n+2) { border-top-color: #ffb000; }
+    .card:nth-child(4n+3) { border-top-color: #2ecc40; }
+    .card:nth-child(4n+4) { border-top-color: #1e90ff; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(139,47,201,0.15); }
+    .card h3 { margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .card .tags { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Experience */
+    .timeline {
+      border-left: 4px solid transparent; padding-left: 24px;
+      border-image: linear-gradient(180deg, #ff3b3b, #ffd400, #2ecc40, #1e90ff, #c13ccf) 1;
+    }
+    .job:nth-child(1)::before { background: #ff3b3b !important; }
+    .job:nth-child(2)::before { background: #2ecc40 !important; }
+    .job:nth-child(3)::before { background: #1e90ff !important; }
+    .job { margin-bottom: 32px; position: relative; }
+    .job::before {
+      content: ""; position: absolute; left: -34px; top: 6px;
+      width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    }
+    .job h3 { font-size: 1.1rem; }
+    .job .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+    .job p { color: var(--muted); }
+
+    /* Contact */
+    .contact { text-align: center; }
+    .contact p { color: var(--muted); max-width: 500px; margin: 0 auto 24px; }
+
+    footer { padding: 32px 0; text-align: center; color: var(--muted); font-size: 0.9rem; border-top: 4px solid transparent; border-image: var(--rainbow) 1; }
+
+    @media (max-width: 640px) {
+      nav ul { gap: 14px; }
+      nav ul li:nth-child(n+4) { display: none; }
+      .about-grid { grid-template-columns: 1fr; }
+      .avatar { max-width: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="#" class="logo rainbow-text">AM.</a>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">Hi, my name is</p>
+      <h1><span class="rainbow-text">Alex Morgan.</span><br />I build things for the web.</h1>
+      <p>Full-stack developer focused on crafting fast, accessible, and delightful digital experiences. Currently building developer tools at Acme Corp.</p>
+      <a href="#projects" class="btn btn-primary">View my work</a>
+      <a href="#contact" class="btn btn-outline">Get in touch</a>
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="container">
+      <h2>About Me</h2>
+      <div class="about-grid">
+        <div class="avatar">AM</div>
+        <div>
+          <p>I'm a software engineer with 5+ years of experience turning ideas into products. I enjoy working across the stack — from designing clean APIs to polishing pixel-perfect interfaces.</p>
+          <p>When I'm not coding, you'll find me hiking, reading sci-fi, or experimenting with new coffee brewing methods.</p>
+          <div class="skills">
+            <span>JavaScript</span>
+            <span>TypeScript</span>
+            <span>React</span>
+            <span>Node.js</span>
+            <span>Python</span>
+            <span>PostgreSQL</span>
+            <span>Docker</span>
+            <span>AWS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="container">
+      <h2>Featured Projects</h2>
+      <div class="projects">
+        <div class="card">
+          <h3>TaskFlow</h3>
+          <p class="tags">React · Node.js · MongoDB</p>
+          <p>A collaborative task manager with real-time updates, drag-and-drop boards, and team workspaces.</p>
+          <a href="#">View project →</a>
+        </div>
+        <div class="card">
+          <h3>WeatherNow</h3>
+          <p class="tags">Vue · OpenWeather API</p>
+          <p>A minimalist weather dashboard with hourly forecasts, location search, and animated conditions.</p>
+          <a href="#">View project →</a>
+        </div>
+        <div class="card">
+          <h3>ShopLite</h3>
+          <p class="tags">Next.js · Stripe · Prisma</p>
+          <p>A lightweight e-commerce storefront with cart, checkout, and an admin panel for inventory.</p>
+          <a href="#">View project →</a>
+        </div>
+        <div class="card">
+          <h3>DevNotes</h3>
+          <p class="tags">Python · FastAPI · SQLite</p>
+          <p>A markdown-based note-taking API with tagging, full-text search, and export features.</p>
+          <a href="#">View project →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="container">
+      <h2>Experience</h2>
+      <div class="timeline">
+        <div class="job">
+          <h3>Senior Software Engineer · Acme Corp</h3>
+          <p class="meta">2023 — Present</p>
+          <p>Leading development of internal developer tools, improving build times by 40% and onboarding new engineers.</p>
+        </div>
+        <div class="job">
+          <h3>Software Engineer · Globex Inc.</h3>
+          <p class="meta">2021 — 2023</p>
+          <p>Built customer-facing dashboards and REST APIs serving 100k+ monthly active users.</p>
+        </div>
+        <div class="job">
+          <h3>Junior Developer · Initech</h3>
+          <p class="meta">2019 — 2021</p>
+          <p>Maintained legacy systems and helped migrate the frontend from jQuery to React.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <h2>Get In Touch</h2>
+      <p>I'm currently open to new opportunities. Whether you have a question or just want to say hi, my inbox is always open!</p>
+      <a href="mailto:hello@example.com" class="btn btn-primary">Say Hello</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© <span id="year"></span> Alex Morgan · <a href="#">GitHub</a> · <a href="#">LinkedIn</a> · <a href="#">Twitter</a></p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Clock — 100 Countries</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fffdf7;
+      --surface: #ffffff;
+      --text: #1f1d2b;
+      --muted: #5b5870;
+      --border: #ece8f5;
+      --accent: #8b2fc9;
+      --rainbow: linear-gradient(90deg, #ff3b3b, #ff8a00, #ffd400, #2ecc40, #1e90ff, #6a3df0, #c13ccf);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #ffe3e3 0, transparent 35%),
+        radial-gradient(circle at 90% 20%, #e3f0ff 0, transparent 35%),
+        radial-gradient(circle at 50% 90%, #f0e3ff 0, transparent 40%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header {
+      padding: 40px 0 24px;
+      border-bottom: 4px solid transparent;
+      border-image: var(--rainbow) 1;
+      margin-bottom: 24px;
+    }
+    .rainbow-text {
+      background: var(--rainbow);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 200% center; } }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; }
+    .local {
+      margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px;
+    }
+    .local .big { font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .local .sub { color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .controls input, .controls select {
+      font: inherit; padding: 10px 14px; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .controls input { flex: 1 1 240px; }
+    .controls input:focus, .controls select:focus { outline: none; border-color: var(--accent); }
+    .controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .count { color: var(--muted); align-self: center; font-size: 0.9rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding-bottom: 48px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--c);
+      border-radius: 12px; padding: 16px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(139,47,201,0.12); }
+    .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card .code {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--c) 18%, white); color: color-mix(in srgb, var(--c) 70%, black);
+    }
+    .card .time { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 2px; text-align: center; }
+    .face { display: block; width: 100%; max-width: 160px; aspect-ratio: 1; margin: 10px auto 4px; }
+    .face .dial { fill: #fff; stroke: var(--c, var(--accent)); stroke-width: 3; }
+    .face .tick { stroke: #c9c4d9; stroke-width: 1; }
+    .face .tick.major { stroke: var(--text); stroke-width: 2.2; }
+    .face .num { font: 600 8px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+    .face .h { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
+    .face .m { stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; }
+    .face .s { stroke: var(--c, var(--accent)); stroke-width: 1.2; stroke-linecap: round; }
+    .face .pin { fill: var(--c, var(--accent)); }
+    .face.night .dial { fill: #1f1d3a; }
+    .face.night .tick.major, .face.night .h, .face.night .m { stroke: #f3f0ff; }
+    .face.night .tick { stroke: #4a4670; }
+    .face.night .num { fill: #b9b4d6; }
+    .local .face { width: 120px; max-width: 120px; margin: 0; --c: var(--accent); }
+    .card .meta { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .card .zone { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .card.mine { box-shadow: 0 0 0 3px var(--c); }
+    .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1><span class="rainbow-text">World Clock</span> · 100 Countries</h1>
+      <div class="local">
+        <span id="localFace"></span>
+        <span class="big" id="localTime">--:--:--</span>
+        <span class="sub" id="localInfo"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search country, code or time zone…" />
+      <select id="sort">
+        <option value="name">Sort: A → Z</option>
+        <option value="offset">Sort: UTC offset</option>
+      </select>
+      <label><input type="checkbox" id="h24" checked /> 24-hour</label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No country matches your search.</p>
+  </main>
+
+  <script>
+    const COUNTRIES = [
+      ["Afghanistan","AF","Asia/Kabul"],["Algeria","DZ","Africa/Algiers"],["Angola","AO","Africa/Luanda"],
+      ["Argentina","AR","America/Argentina/Buenos_Aires"],["Australia","AU","Australia/Sydney"],["Austria","AT","Europe/Vienna"],
+      ["Bangladesh","BD","Asia/Dhaka"],["Belgium","BE","Europe/Brussels"],["Bhutan","BT","Asia/Thimphu"],
+      ["Bolivia","BO","America/La_Paz"],["Brazil","BR","America/Sao_Paulo"],["Bulgaria","BG","Europe/Sofia"],
+      ["Cambodia","KH","Asia/Phnom_Penh"],["Canada","CA","America/Toronto"],["Chile","CL","America/Santiago"],
+      ["China","CN","Asia/Shanghai"],["Colombia","CO","America/Bogota"],["Costa Rica","CR","America/Costa_Rica"],
+      ["Croatia","HR","Europe/Zagreb"],["Cuba","CU","America/Havana"],["Czech Republic","CZ","Europe/Prague"],
+      ["Denmark","DK","Europe/Copenhagen"],["Dominican Republic","DO","America/Santo_Domingo"],["Ecuador","EC","America/Guayaquil"],
+      ["Egypt","EG","Africa/Cairo"],["Estonia","EE","Europe/Tallinn"],["Ethiopia","ET","Africa/Addis_Ababa"],
+      ["Fiji","FJ","Pacific/Fiji"],["Finland","FI","Europe/Helsinki"],["France","FR","Europe/Paris"],
+      ["Germany","DE","Europe/Berlin"],["Ghana","GH","Africa/Accra"],["Greece","GR","Europe/Athens"],
+      ["Guatemala","GT","America/Guatemala"],["Hungary","HU","Europe/Budapest"],["Iceland","IS","Atlantic/Reykjavik"],
+      ["India","IN","Asia/Kolkata"],["Indonesia","ID","Asia/Jakarta"],["Iran","IR","Asia/Tehran"],
+      ["Iraq","IQ","Asia/Baghdad"],["Ireland","IE","Europe/Dublin"],["Israel","IL","Asia/Jerusalem"],
+      ["Italy","IT","Europe/Rome"],["Jamaica","JM","America/Jamaica"],["Japan","JP","Asia/Tokyo"],
+      ["Jordan","JO","Asia/Amman"],["Kazakhstan","KZ","Asia/Almaty"],["Kenya","KE","Africa/Nairobi"],
+      ["Kuwait","KW","Asia/Kuwait"],["Latvia","LV","Europe/Riga"],["Lebanon","LB","Asia/Beirut"],
+      ["Lithuania","LT","Europe/Vilnius"],["Malaysia","MY","Asia/Kuala_Lumpur"],["Maldives","MV","Indian/Maldives"],
+      ["Mexico","MX","America/Mexico_City"],["Mongolia","MN","Asia/Ulaanbaatar"],["Morocco","MA","Africa/Casablanca"],
+      ["Myanmar","MM","Asia/Yangon"],["Nepal","NP","Asia/Kathmandu"],["Netherlands","NL","Europe/Amsterdam"],
+      ["New Zealand","NZ","Pacific/Auckland"],["Nigeria","NG","Africa/Lagos"],["Norway","NO","Europe/Oslo"],
+      ["Oman","OM","Asia/Muscat"],["Pakistan","PK","Asia/Karachi"],["Panama","PA","America/Panama"],
+      ["Papua New Guinea","PG","Pacific/Port_Moresby"],["Paraguay","PY","America/Asuncion"],["Peru","PE","America/Lima"],
+      ["Philippines","PH","Asia/Manila"],["Poland","PL","Europe/Warsaw"],["Portugal","PT","Europe/Lisbon"],
+      ["Qatar","QA","Asia/Qatar"],["Romania","RO","Europe/Bucharest"],["Russia","RU","Europe/Moscow"],
+      ["Saudi Arabia","SA","Asia/Riyadh"],["Senegal","SN","Africa/Dakar"],["Serbia","RS","Europe/Belgrade"],
+      ["Singapore","SG","Asia/Singapore"],["Slovakia","SK","Europe/Bratislava"],["South Africa","ZA","Africa/Johannesburg"],
+      ["South Korea","KR","Asia/Seoul"],["Spain","ES","Europe/Madrid"],["Sri Lanka","LK","Asia/Colombo"],
+      ["Sweden","SE","Europe/Stockholm"],["Switzerland","CH","Europe/Zurich"],["Taiwan","TW","Asia/Taipei"],
+      ["Tanzania","TZ","Africa/Dar_es_Salaam"],["Thailand","TH","Asia/Bangkok"],["Tunisia","TN","Africa/Tunis"],
+      ["Turkey","TR","Europe/Istanbul"],["Uganda","UG","Africa/Kampala"],["Ukraine","UA","Europe/Kiev"],
+      ["United Arab Emirates","AE","Asia/Dubai"],["United Kingdom","GB","Europe/London"],["United States","US","America/New_York"],
+      ["Uruguay","UY","America/Montevideo"],["Uzbekistan","UZ","Asia/Tashkent"],["Venezuela","VE","America/Caracas"],
+      ["Vietnam","VN","Asia/Ho_Chi_Minh"]
+    ];
+    const COLORS = ["#ff3b3b", "#ff8a00", "#e6b800", "#2ecc40", "#1e90ff", "#6a3df0", "#c13ccf"];
+
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+    const sortSel = document.getElementById("sort");
+    const h24 = document.getElementById("h24");
+    const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    // Minutes east of UTC for a zone at a given instant
+    function offsetMinutes(zone, date) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, hourCycle: "h23",
+        year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "numeric", second: "numeric"
+      }).formatToParts(date).reduce((o, p) => (o[p.type] = p.value, o), {});
+      const asUTC = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+      return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+    }
+    function fmtOffset(min) {
+      const sign = min >= 0 ? "+" : "−";
+      const a = Math.abs(min);
+      const h = Math.floor(a / 60), m = a % 60;
+      return `UTC${sign}${h}${m ? ":" + String(m).padStart(2, "0") : ""}`;
+    }
+
+    // Analogue clock face (SVG, 100x100 viewBox)
+    function makeFace() {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("class", "face");
+      let marks = "";
+      for (let i = 0; i < 60; i++) {
+        const major = i % 5 === 0;
+        marks += `<line class="tick${major ? " major" : ""}" x1="50" y1="${major ? 7 : 6}" x2="50" y2="${major ? 13 : 9.5}" transform="rotate(${i * 6} 50 50)"/>`;
+      }
+      let nums = "";
+      for (let n = 1; n <= 12; n++) {
+        const a = n * Math.PI / 6;
+        nums += `<text class="num" x="${(50 + 30 * Math.sin(a)).toFixed(2)}" y="${(50 - 30 * Math.cos(a)).toFixed(2)}">${n}</text>`;
+      }
+      svg.innerHTML = `
+        <circle class="dial" cx="50" cy="50" r="46"/>
+        ${marks}${nums}
+        <line class="h" x1="50" y1="56" x2="50" y2="28"/>
+        <line class="m" x1="50" y1="58" x2="50" y2="17"/>
+        <line class="s" x1="50" y1="62" x2="50" y2="12"/>
+        <circle class="pin" cx="50" cy="50" r="2.6"/>`;
+      return {
+        svg,
+        h: svg.querySelector(".h"),
+        m: svg.querySelector(".m"),
+        s: svg.querySelector(".s")
+      };
+    }
+    function setFace(face, hh, mm, ss) {
+      face.h.setAttribute("transform", `rotate(${(hh % 12) * 30 + mm * 0.5 + ss / 120} 50 50)`);
+      face.m.setAttribute("transform", `rotate(${mm * 6 + ss * 0.1} 50 50)`);
+      face.s.setAttribute("transform", `rotate(${ss * 6} 50 50)`);
+      face.svg.classList.toggle("night", hh < 6 || hh >= 18);
+    }
+
+    const partsFmt = {};
+    function hms(zone, date) {
+      if (!partsFmt[zone]) partsFmt[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", hour: "numeric", minute: "numeric", second: "numeric" });
+      const p = {};
+      for (const x of partsFmt[zone].formatToParts(date)) p[x.type] = Number(x.value);
+      return [p.hour, p.minute, p.second];
+    }
+
+    let timeFmt, dateFmt;
+    function buildFormatters() {
+      const hour12 = !h24.checked;
+      timeFmt = {};
+      dateFmt = {};
+      for (const [, , zone] of COUNTRIES.concat([["", "", localZone]])) {
+        if (timeFmt[zone]) continue;
+        timeFmt[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12 });
+        dateFmt[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", day: "numeric", month: "short" });
+      }
+    }
+
+    // Build cards once
+    const cards = COUNTRIES.map(([name, code, zone], i) => {
+      const el = document.createElement("div");
+      el.className = "card" + (zone === localZone ? " mine" : "");
+      el.style.setProperty("--c", COLORS[i % COLORS.length]);
+      el.innerHTML = `
+        <div class="top"><span class="name" title="${name}"></span><span class="code"></span></div>
+        <div class="time">--:--:--</div>
+        <div class="meta"><span class="date"></span><span class="dn"></span></div>
+        <div class="zone"></div>`;
+      el.querySelector(".name").textContent = name;
+      el.querySelector(".code").textContent = code;
+      el.querySelector(".zone").textContent = zone.replace(/_/g, " ");
+      const face = makeFace();
+      el.querySelector(".top").after(face.svg);
+      return {
+        name, code, zone, el, face,
+        timeEl: el.querySelector(".time"),
+        dateEl: el.querySelector(".date"),
+        dnEl: el.querySelector(".dn"),
+        offset: 0,
+        search: `${name} ${code} ${zone}`.toLowerCase()
+      };
+    });
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const list = cards.filter(c => c.search.includes(q));
+      if (sortSel.value === "offset") list.sort((a, b) => a.offset - b.offset || a.name.localeCompare(b.name));
+      else list.sort((a, b) => a.name.localeCompare(b.name));
+      grid.replaceChildren(...list.map(c => c.el));
+      document.getElementById("count").textContent = `${list.length} of ${cards.length} countries`;
+      document.getElementById("empty").hidden = list.length > 0;
+    }
+
+    let lastOffsetCalc = 0;
+    function tick() {
+      const now = new Date();
+      // Recompute offsets once a minute (handles DST changes)
+      if (now - lastOffsetCalc > 60000) {
+        for (const c of cards) c.offset = offsetMinutes(c.zone, now);
+        lastOffsetCalc = now.getTime();
+        for (const c of cards) c.el.querySelector(".zone").textContent = `${c.zone.replace(/_/g, " ")} · ${fmtOffset(c.offset)}`;
+        if (sortSel.value === "offset") render();
+      }
+      for (const c of cards) {
+        c.timeEl.textContent = timeFmt[c.zone].format(now);
+        c.dateEl.textContent = dateFmt[c.zone].format(now);
+        const [hh, mm, ss] = hms(c.zone, now);
+        setFace(c.face, hh, mm, ss);
+        c.dnEl.textContent = hh >= 6 && hh < 18 ? "☀️ Day" : "🌙 Night";
+      }
+      setFace(localFace, ...hms(localZone, now));
+      document.getElementById("localTime").textContent = timeFmt[localZone].format(now);
+      document.getElementById("localInfo").textContent =
+        `Your time · ${dateFmt[localZone].format(now)} · ${localZone.replace(/_/g, " ")} · ${fmtOffset(offsetMinutes(localZone, now))}`;
+    }
+
+    const localFace = makeFace();
+    document.getElementById("localFace").replaceWith(localFace.svg);
+
+    buildFormatters();
+    tick();
+    render();
+    search.addEventListener("input", render);
+    sortSel.addEventListener("change", render);
+    h24.addEventListener("change", () => { buildFormatters(); tick(); });
+
+    // Align updates to the start of each second
+    setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - (Date.now() % 1000));
+  </script>
+</body>
+</html>
